@@ -32,6 +32,12 @@ mod freedesktop_screensaver;
 // Delay between screen off and locking
 const LOCK_SCREEN_DELAY: Duration = Duration::from_millis(500);
 
+/// A lock screen that nobody touches goes dark after this many milliseconds. A tablet in a bag that was woken by accident
+/// would otherwise stay lit as long as one that is in use.
+const LOCKED_SCREEN_OFF_TIME: u32 = 30_000;
+/// It does nothing while the session is not locked.
+const LOCKED_SCREEN_OFF_COMMAND: &str = "/usr/lib/cosmic-tablet/power locked";
+
 #[derive(Debug)]
 enum Event {
     OnBattery(bool),
@@ -98,6 +104,7 @@ struct State {
     conf: CosmicIdleConfig,
     screen_off_idle_notification: Option<IdleNotification>,
     suspend_idle_notification: Option<IdleNotification>,
+    locked_idle_notification: IdleNotification,
     on_battery: bool,
     screensaver_inhibit: bool,
     system_actions: shortcuts::SystemActions,
@@ -285,18 +292,20 @@ fn main() {
 
     let mut event_loop: EventLoop<State> = EventLoop::try_new().unwrap();
 
+    let inner = StateInner {
+        registry: globals.registry().clone(),
+        compositor,
+        output_power_manager,
+        layer_shell,
+        viewporter,
+        single_pixel_buffer_manager,
+        idle_notifier,
+        seat,
+        qh,
+    };
     let mut state = State {
-        inner: StateInner {
-            registry: globals.registry().clone(),
-            compositor,
-            output_power_manager,
-            layer_shell,
-            viewporter,
-            single_pixel_buffer_manager,
-            idle_notifier,
-            seat,
-            qh,
-        },
+        locked_idle_notification: IdleNotification::new(&inner, LOCKED_SCREEN_OFF_TIME),
+        inner,
         screen_off_idle_notification: None,
         suspend_idle_notification: None,
         outputs: Vec::new(),
@@ -417,6 +426,8 @@ impl Dispatch<ext_idle_notification_v1::ExtIdleNotificationV1, ()> for State {
             == Some(notification)
         {
             state.update_suspend_idle(is_idle);
+        } else if is_idle && state.locked_idle_notification.notification == *notification {
+            run_command(LOCKED_SCREEN_OFF_COMMAND.to_string());
         }
     }
 }
