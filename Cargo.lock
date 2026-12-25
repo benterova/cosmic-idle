@@ -155,7 +155,7 @@ dependencies = [
 [[package]]
 name = "build_helpers"
 version = "0.14.0"
-source = "git+https://github.com/pop-os/libcosmic#be7937d5c2495d002311709d0e68c3f8f845265a"
+source = "git+https://github.com/pop-os/libcosmic#69755625977d7d5437192393243c70199e963f9e"
 dependencies = [
  "cfg_aliases",
 ]
@@ -300,7 +300,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 [[package]]
 name = "cosmic-config"
 version = "1.0.0"
-source = "git+https://github.com/pop-os/libcosmic#be7937d5c2495d002311709d0e68c3f8f845265a"
+source = "git+https://github.com/pop-os/libcosmic#69755625977d7d5437192393243c70199e963f9e"
 dependencies = [
  "atomicwrites",
  "calloop",
@@ -318,7 +318,7 @@ dependencies = [
 [[package]]
 name = "cosmic-config-derive"
 version = "1.0.0"
-source = "git+https://github.com/pop-os/libcosmic#be7937d5c2495d002311709d0e68c3f8f845265a"
+source = "git+https://github.com/pop-os/libcosmic#69755625977d7d5437192393243c70199e963f9e"
 dependencies = [
  "quote",
  "syn 3.0.10",
@@ -716,7 +716,7 @@ dependencies = [
 [[package]]
 name = "iced_core"
 version = "0.14.0"
-source = "git+https://github.com/pop-os/libcosmic#be7937d5c2495d002311709d0e68c3f8f845265a"
+source = "git+https://github.com/pop-os/libcosmic#69755625977d7d5437192393243c70199e963f9e"
 dependencies = [
  "bitflags",
  "build_helpers",
@@ -740,7 +740,7 @@ dependencies = [
 [[package]]
 name = "iced_futures"
 version = "0.14.0"
-source = "git+https://github.com/pop-os/libcosmic#be7937d5c2495d002311709d0e68c3f8f845265a"
+source = "git+https://github.com/pop-os/libcosmic#69755625977d7d5437192393243c70199e963f9e"
 dependencies = [
  "futures",
  "iced_core",
