@@ -105,6 +105,8 @@ struct State {
     screen_off_idle_notification: Option<IdleNotification>,
     suspend_idle_notification: Option<IdleNotification>,
     locked_idle_notification: IdleNotification,
+    /// The pending lock after the screen went dark.
+    lock_timer: Option<calloop::RegistrationToken>,
     on_battery: bool,
     screensaver_inhibit: bool,
     system_actions: shortcuts::SystemActions,
@@ -156,6 +158,16 @@ impl State {
                 output.output_power.set_mode(zwlr_output_power_v1::Mode::On);
             }
         }
+        // A touch just after the screen went dark keeps the session unlocked
+        if !is_idle {
+            self.cancel_lock();
+        }
+    }
+
+    fn cancel_lock(&mut self) {
+        if let Some(token) = self.lock_timer.take() {
+            self.loop_handle.remove(token);
+        }
     }
 
     // Fade surfaces on all outputs have finished fading out
@@ -168,12 +180,16 @@ impl State {
         }
 
         let timer = timer::Timer::from_duration(LOCK_SCREEN_DELAY);
-        self.loop_handle
+        self.cancel_lock();
+        let token = self
+            .loop_handle
             .insert_source(timer, |_, _, state| {
+                state.lock_timer = None;
                 state.lock_screen();
                 timer::TimeoutAction::Drop
             })
             .unwrap();
+        self.lock_timer = Some(token);
     }
 
     fn lock_screen(&self) {
@@ -308,6 +324,7 @@ fn main() {
         inner,
         screen_off_idle_notification: None,
         suspend_idle_notification: None,
+        lock_timer: None,
         outputs: Vec::new(),
         conf,
         on_battery: false,
